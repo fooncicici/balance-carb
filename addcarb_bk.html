@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://static.line-scdn.net/liff/edge/versions/2.25.1/sdk.js"></script>
+    <title>Balance Carb - บันทึกการรับประทาน</title>
+    <link rel="stylesheet" href="/assets/style_add.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div id="status" style="margin: 10px 0; text-align: center"></div>
+      <div class="header">
+        <h1>Balance Carb</h1>
+        <p>บันทึกการรับประทานอาหาร - ควบคุมคาร์บอย่างชาญฉลาด</p>
+      </div>
+      <div class="carb-counter">
+        <h2 style="margin-bottom: 20px; color: #333">สรุปคาร์บวันนี้</h2>
+        <div class="carb-display">
+          <div class="carb-item carb-total">
+            <div class="carb-number" id="totalCarb">-</div>
+            <div class="carb-label">เป้าหมาย (คาร์บ)</div>
+          </div>
+          <div class="carb-item carb-consumed">
+            <div class="carb-number" id="consumedCarb">-</div>
+            <div class="carb-label">รับประทานแล้ว (คาร์บ)</div>
+          </div>
+          <div class="carb-item carb-remaining">
+            <div class="carb-number" id="remainingCarb">-</div>
+            <div class="carb-label">เหลือ (คาร์บ)</div>
+          </div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        <div id="carbAlert"></div>
+      </div>
+
+      <div class="main-content">
+        <div class="food-selection">
+          <h3 style="margin-bottom: 20px; color: #333">
+            เลือกอาหารที่รับประทาน
+          </h3>
+
+          <div class="meal-selector">
+            <button class="meal-btn active" data-meal="breakfast">
+              อาหารเช้า
+            </button>
+            <button class="meal-btn" data-meal="lunch">อาหารกลางวัน</button>
+            <button class="meal-btn" data-meal="dinner">อาหารเย็น</button>
+            <button class="meal-btn" data-meal="snack">ของว่าง</button>
+          </div>
+
+          <div class="food-grid" id="foodGrid"></div>
+
+          <div
+            id="loadingMessage"
+            style="text-align: center; padding: 20px; color: #666"
+          >
+            กำลังโหลดข้อมูลอาหาร...
+          </div>
+        </div>
+
+        <div class="sidebar">
+          <div class="selected-foods">
+            <h4 style="margin-bottom: 20px; color: #333">รายการที่เลือก</h4>
+            <div id="selectedFoodsList">
+              <p style="color: #666; text-align: center; padding: 20px">
+                ยังไม่ได้เลือกอาหาร
+              </p>
+            </div>
+            <button class="save-btn" onclick="saveMeal()">
+              บันทึกมื้ออาหาร
+            </button>
+          </div>
+
+          <div class="meal-history">
+            <h4 style="margin-bottom: 20px; color: #333">
+              ประวัติการรับประทาน
+            </h4>
+            <div id="mealHistory">
+              <p style="color: #666; text-align: center">ยังไม่มีข้อมูล</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ตัวแปรเก็บสถานะ
+      let currentMeal = "breakfast";
+      let selectedFoods = [];
+      let totalCarbGoal = 200;
+      let consumedCarb = 0;
+      let mealHistory = [];
+      let foodDatabase = [];
+      let currentUser = null;
+      // โหลดข้อมูลของวันนี้ (ประวัติ + สรุปคาร์บ)
+      async function loadTodayData(user) {
+        if (!user || !user.userId) {
+          console.error("No user data available");
+          return;
+        }
+        try {
+          const res = await fetch(
+            `/api/get_meal_history.php?userId=${user.userId}`
+          );
+          const result = await res.json();
+
+          if (result.status === "success") {
+            const data = result.data;
+
+            const dailySummary = data.daily_summary || {
+              total_carb: 0,
+              carb_goal: 200,
+              remaining: 200,
+              percentage: 0,
+            };
+
+            totalCarbGoal = dailySummary.carb_goal || 200;
+            consumedCarb = dailySummary.total_carb || 0;
+            mealHistory = data.meals || [];
+
+            console.log("Today's data loaded:", data);
+          } else {
+            console.warn("No meal data found or error:", result.message);
+            totalCarbGoal = 200;
+            consumedCarb = 0;
+            mealHistory = [];
+          }
+
+          updateCarbDisplay();
+          updateMealHistory();
+        } catch (error) {
+          console.error("Error loading today's data:", error);
+        }
+      }
+      function updateUserInfo() {
+        const userNameEl = document.getElementById("userName");
+        const userPictureEl = document.getElementById("userPicture");
+
+        if (currentUser) {
+          userNameEl.textContent = currentUser.displayName || "ไม่มีชื่อ";
+          userPictureEl.src =
+            currentUser.pictureUrl || "/assets/default_avatar.png";
+        } else {
+          userNameEl.textContent = "ยังไม่ได้เข้าสู่ระบบ";
+          userPictureEl.src = "/assets/default_avatar.png"; // รูป default
+        }
+      }
+
+      function updateCarbDisplay() {
+        const remaining = Math.max(0, totalCarbGoal - consumedCarb);
+        const percentage =
+          totalCarbGoal > 0
+            ? Math.min(100, (consumedCarb / totalCarbGoal) * 100)
+            : 0;
+
+        document.getElementById("totalCarb").textContent = totalCarbGoal;
+        document.getElementById("consumedCarb").textContent = consumedCarb;
+        document.getElementById("remainingCarb").textContent = remaining;
+        document.getElementById("progressFill").style.width = percentage + "%";
+
+        const alertContainer = document.getElementById("carbAlert");
+        alertContainer.innerHTML = "";
+
+        if (consumedCarb > totalCarbGoal) {
+          alertContainer.innerHTML = `
+            <div class="alert alert-danger">
+              ⚠️ คุณรับประทานคาร์บเกินเป้าหมายแล้ว ${
+                consumedCarb - totalCarbGoal
+              } กรัม
+            </div>
+          `;
+        } else if (consumedCarb > totalCarbGoal * 0.8) {
+          alertContainer.innerHTML = `
+            <div class="alert alert-warning">
+              💡 ใกล้ถึงเป้าหมายแล้ว เหลือคาร์บอีก ${remaining} กรัม
+            </div>
+          `;
+        }
+      }
+
+      // โหลดข้อมูลอาหารจาก API
+      async function loadFoodDatabase() {
+        try {
+          const response = await fetch("api/get_foods.php");
+          const json = await response.json();
+
+          if (json.status !== "success" || !json.data) {
+            throw new Error(json.message || "โหลดข้อมูลไม่สำเร็จ");
+          }
+
+          // ซ่อนข้อความโหลด
+          const loadingMessage = document.getElementById("loadingMessage");
+          if (loadingMessage) loadingMessage.style.display = "none";
+
+          const foods = [];
+          Object.keys(json.data).forEach((category) => {
+            json.data[category].forEach((item) => {
+              foods.push({
+                id: item.id,
+                name: item.name,
+                carb: item.carb,
+                emoji: item.emoji,
+                unit: item.unit,
+                category: category,
+              });
+            });
+          });
+
+          return foods;
+        } catch (error) {
+          console.error("Error loading food database:", error);
+          alert("ไม่สามารถโหลดข้อมูลอาหารได้: " + error.message);
+
+          const loadingMessage = document.getElementById("loadingMessage");
+          if (loadingMessage) loadingMessage.style.display = "none";
+
+          return [];
+        }
+      }
+
+      // แสดงอาหารตามประเภทมื้อ
+      function displayFoods(mealType) {
+        const loadingMessage = document.getElementById("loadingMessage");
+        if (loadingMessage) loadingMessage.style.display = "none";
+
+        if (!foodDatabase || foodDatabase.length === 0) {
+          document.getElementById("foodGrid").innerHTML =
+            '<p style="color: #666; text-align: center; padding: 20px;">ไม่พบข้อมูลอาหาร</p>';
+          return;
+        }
+
+        const filteredFoods = foodDatabase.filter(
+          (food) => food.category === mealType
+        );
+
+        if (filteredFoods.length === 0) {
+          document.getElementById(
+            "foodGrid"
+          ).innerHTML = `<p style="color: #666; text-align: center; padding: 20px;">ไม่พบอาหารประเภท ${mealType}</p>`;
+          return;
+        }
+
+        document.getElementById("foodGrid").innerHTML = filteredFoods
+          .map(
+            (food) => `
+            <div class="food-card" onclick="selectFood(${food.id}, '${mealType}')" data-food-id="${food.id}">
+              <div class="food-image">${food.emoji}</div>
+              <div class="food-info">
+                <div class="food-name">${food.name}</div>
+                <div class="food-carb">${food.carb} กรัม คาร์บ / ${food.unit}</div>
+                <div class="portion-control">
+                  <button class="portion-btn" onclick="event.stopPropagation(); changePortion(${food.id}, -1)">-</button>
+                  <span class="portion-display" id="portion-${food.id}">1</span>
+                  <button class="portion-btn" onclick="event.stopPropagation(); changePortion(${food.id}, 1)">+</button>
+                </div>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      // เปลี่ยนจำนวนส่วน
+      function changePortion(foodId, change) {
+        const portionElement = document.getElementById(`portion-${foodId}`);
+        if (!portionElement) return;
+
+        let currentPortion = parseInt(portionElement.textContent);
+        currentPortion = Math.max(1, currentPortion + change);
+        portionElement.textContent = currentPortion;
+      }
+
+      // เลือกอาหาร
+      function selectFood(foodId, mealType) {
+        const food = foodDatabase.find(
+          (f) => f.id === foodId && f.category === mealType
+        );
+        if (!food) return;
+
+        const portionEl = document.getElementById(`portion-${foodId}`);
+        if (!portionEl) return;
+
+        const portion = parseInt(portionEl.textContent);
+        if (isNaN(portion) || portion <= 0) return;
+
+        const totalCarb = food.carb * portion;
+
+        const existingIndex = selectedFoods.findIndex((f) => f.id === foodId);
+        if (existingIndex >= 0) {
+          selectedFoods[existingIndex].portion = portion;
+          selectedFoods[existingIndex].totalCarb = totalCarb;
+        } else {
+          selectedFoods.push({
+            ...food,
+            portion: portion,
+            totalCarb: totalCarb,
+            mealType: mealType,
+          });
+        }
+
+        updateSelectedFoodsList();
+      }
+
+      // อัปเดตรายการอาหารที่เลือก
+      function updateSelectedFoodsList() {
+        const container = document.getElementById("selectedFoodsList");
+
+        if (selectedFoods.length === 0) {
+          container.innerHTML =
+            '<p style="color: #666; text-align: center; padding: 20px;">ยังไม่ได้เลือกอาหาร</p>';
+          return;
+        }
+
+        container.innerHTML = selectedFoods
+          .map(
+            (food, index) => `
+            <div class="selected-food-item">
+              <div class="selected-food-info">
+                <div class="selected-food-name">${food.emoji} ${food.name}</div>
+                <div class="selected-food-details">${food.portion} ${food.unit} = ${food.totalCarb} กรัม</div>
+              </div>
+              <button class="remove-btn" onclick="removeSelectedFood(${index})">×</button>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      // ลบอาหารที่เลือก
+      function removeSelectedFood(index) {
+        const food = selectedFoods[index];
+        selectedFoods.splice(index, 1);
+
+        const foodCard = document.querySelector(`[data-food-id="${food.id}"]`);
+        if (foodCard) foodCard.classList.remove("selected");
+
+        updateSelectedFoodsList();
+      }
+
+      // บันทึกมื้ออาหาร
+      async function saveMeal() {
+        if (selectedFoods.length === 0) {
+          alert("กรุณาเลือกอาหารก่อนบันทึก");
+          return;
+        }
+
+        const totalMealCarb = selectedFoods.reduce(
+          (sum, food) => sum + food.totalCarb,
+          0
+        );
+
+        try {
+          const response = await fetch("/api/save_meal.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              userId: currentUser.userId,
+              mealType: currentMeal,
+              foods: selectedFoods,
+              totalCarb: totalMealCarb,
+            }),
+          });
+
+          const result = await response.json();
+
+          if (result.status === "success") {
+            consumedCarb += totalMealCarb;
+
+            const now = new Date();
+            mealHistory.unshift({
+              id: result.data.meal_id,
+              time: now.toLocaleTimeString("th-TH", {
+                hour: "2-digit",
+                minute: "2-digit",
+              }),
+              mealType: getMealTypeText(currentMeal),
+              totalCarb: totalMealCarb,
+              foods: selectedFoods.map((f) => ({
+                food_name: f.name,
+                portion: f.portion,
+                unit: f.unit,
+                emoji: f.emoji,
+                carb_amount: f.totalCarb,
+              })),
+            });
+
+            selectedFoods = [];
+            document
+              .querySelectorAll(".food-card")
+              .forEach((card) => card.classList.remove("selected"));
+            document
+              .querySelectorAll(".portion-display")
+              .forEach((display) => (display.textContent = "1"));
+
+            updateSelectedFoodsList();
+            updateCarbDisplay();
+            updateMealHistory();
+
+            alert(`บันทึกสำเร็จ! รับประทานคาร์บไป ${totalMealCarb} คาร์บ`);
+          } else {
+            throw new Error(result.message || "ไม่สามารถบันทึกข้อมูลได้");
+          }
+        } catch (error) {
+          console.error("Error saving meal:", error);
+          alert("เกิดข้อผิดพลาดในการบันทึก กรุณาลองใหม่");
+        }
+      }
+
+      // อัปเดตประวัติการรับประทาน
+      function updateMealHistory() {
+        const container = document.getElementById("mealHistory");
+
+        if (mealHistory.length === 0) {
+          container.innerHTML =
+            '<p style="color: #666; text-align: center;">ยังไม่มีข้อมูล</p>';
+          return;
+        }
+
+        const recentHistory = mealHistory.slice(0, 10);
+
+        container.innerHTML = recentHistory
+          .map(
+            (meal) => `
+            <div class="history-item">
+              <div>
+                <div style="font-weight: bold;">${meal.mealType}</div>
+                <div class="history-time">${meal.time}</div>
+              </div>
+              <div class="history-carb">${meal.totalCarb}g</div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      // แปลงประเภทมื้ออาหารเป็นภาษาไทย
+      function getMealTypeText(mealType) {
+        const types = {
+          breakfast: "อาหารเช้า",
+          lunch: "อาหารกลางวัน",
+          dinner: "อาหารเย็น",
+          snack: "ของว่าง",
+        };
+        return types[mealType] || mealType;
+      }
+
+      // แสดงสถานะ
+      function showStatus(message, type = "success") {
+        const statusEl = document.getElementById("status");
+        if (statusEl) {
+          statusEl.innerHTML = `<div class="status-${type}">${message}</div>`;
+        } else {
+          console.log(`${type}: ${message}`);
+        }
+      }
+
+      // เริ่มต้นแอป
+      window.addEventListener("load", async () => {
+        try {
+          await liff.init({ liffId: "2007125199-WVK9NZAk" });
+
+          if (!liff.isLoggedIn()) {
+            liff.login();
+            return;
+          }
+
+          const profile = await liff.getProfile();
+          currentUser = {
+            userId: profile.userId,
+            displayName: profile.displayName,
+            pictureUrl: profile.pictureUrl,
+            language: profile.language,
+          };
+          // updateUserInfo();
+          sessionStorage.setItem("userDataLine", JSON.stringify(currentUser));
+
+          const res = await fetch("/api/check_user.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userId: currentUser.userId }),
+          });
+          const response = await res.json();
+
+          if (response.status === "exists") {
+            // showStatus("คุณเคยลงทะเบียนแล้ว กำลังโหลดข้อมูล...", "success");
+            foodDatabase = await loadFoodDatabase();
+            displayFoods(currentMeal);
+            await loadTodayData(currentUser);
+          } else {
+            showStatus(
+              "ยินดีต้อนรับ! กรุณากรอกข้อมูลเพื่อลงทะเบียน",
+              "success"
+            );
+            setTimeout(() => {
+              window.location.href = "register.html";
+            }, 2000);
+          }
+        } catch (err) {
+          showStatus("เกิดข้อผิดพลาด: " + err.message, "error");
+          console.error("เกิดข้อผิดพลาด:", err);
+        }
+      });
+
+      // สลับมื้ออาหารเมื่อคลิกปุ่ม
+      document.querySelectorAll(".meal-btn").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          document
+            .querySelectorAll(".meal-btn")
+            .forEach((b) => b.classList.remove("active"));
+          this.classList.add("active");
+          currentMeal = this.dataset.meal;
+          displayFoods(currentMeal);
+        });
+      });
+    </script>
+  </body>
+</html>

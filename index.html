@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://static.line-scdn.net/liff/edge/versions/2.25.1/sdk.js"></script>
+    <title>กำลังตรวจสอบการลงทะเบียน</title>
+    <!-- <link rel="stylesheet" href="/assets/style.css" /> -->
+    <style>
+      /* Loading Spinner */
+      .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.9);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+      }
+
+      .loading-spinner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .spinner {
+        width: 50px;
+        height: 50px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #00c300;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .loading-text {
+        font-size: 16px;
+        color: #333;
+        font-weight: 500;
+      }
+
+      /* Status Messages */
+      .status-container {
+        max-width: 400px;
+        margin: 50px auto;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .status-success {
+        color: #00c300;
+        background: #f0fff0;
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid #00c300;
+      }
+
+      .status-error {
+        color: #ff4444;
+        background: #fff0f0;
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid #ff4444;
+      }
+
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+      <div class="loading-spinner">
+        <img
+          src="/assets/images/Balance Card.png"
+          alt="กำลังโหลด"
+          style="width: 100px; height: auto"
+        />
+        <!-- <div class="spinner"></div> -->
+        <div id="loadingText" class="loading-text">กำลังโหลด...</div>
+      </div>
+    </div>
+    <!-- Main Content -->
+    <div class="status-container">
+      <div id="status"></div>
+    </div>
+    <script>
+      async function main() {
+        try {
+          //console.log("Initializing LIFF...");
+          await liff.init({ liffId: "2007125199-WVK9NZAk" });
+          //console.log("LIFF initialized successfully");
+
+          if (!liff.isLoggedIn()) {
+            console.log("Not logged in, redirecting...");
+            liff.login();
+            return;
+          }
+          //console.log("User is logged in");
+          //console.log("Is in LINE client:", liff.isInClient());
+          //console.log("LIFF version:", liff.getVersion());
+
+          try {
+            const accessToken = liff.getAccessToken();
+            //console.log("Access token available:", accessToken ? "Yes" : "No");
+            if (accessToken) {
+              console.log("Token length:", accessToken.length);
+            }
+          } catch (tokenErr) {
+            console.error("Access token error:", tokenErr);
+          }
+          //console.log("Getting profile...");
+          const profile = await liff.getProfile();
+
+          //console.log("=== PROFILE DEBUG ===");
+          //console.log("Full profile object:", profile);
+          //console.log("Profile type:", typeof profile);
+          //console.log("Profile constructor:", profile.constructor.name);
+
+          Object.keys(profile).forEach((key) => {
+            console.log(
+              `${key}:`,
+              profile[key],
+              `(type: ${typeof profile[key]})`
+            );
+          });
+
+          //console.log("=== END PROFILE DEBUG ===");
+
+          // ตรวจสอบว่ามีข้อมูลที่จำเป็นหรือไม่
+          if (!profile.userId) {
+            throw new Error("ไม่พบ userId ในข้อมูล profile");
+          }
+          const userDataLine = {
+            userId: profile.userId,
+            displayName: profile.displayName || "ไม่ระบุชื่อ",
+            language: profile.language || liff.getLanguage() || "th",
+            pictureUrl: profile.pictureUrl || "",
+          };
+          // ✅ เก็บข้อมูล userDataLine ลง sessionStorage
+          sessionStorage.setItem("userDataLine", JSON.stringify(userDataLine));
+          //console.log("Final user data:", userDataLine);
+          // console.log(
+          //   "Sending data to check_user.php:",
+          //   JSON.stringify({ userId: userDataLine.userId })
+          // );
+          const res = await fetch("/api/check_user.php", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ userId: userDataLine.userId }),
+          });
+          //console.log("Response status:", res.status);
+          //console.log("Response ok:", res.ok);
+
+          if (!res.ok) {
+            console.error("HTTP Error:", res.status, res.statusText);
+            const errorText = await res.text();
+            console.error("Error response:", errorText);
+            throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+          }
+
+          const response = await res.json();
+          //console.log("Response from server:", response);
+          if (response.status === "exists") {
+            // showStatus(
+            //   "คุณเคยลงทะเบียนแล้ว กำลังนำคุณไปยังหน้าหลัก...",
+            //   "success"
+            // );
+            setTimeout(() => {
+              window.location.href = "addcarb.html";
+            }, 1000);
+          } else {
+            // showStatus(
+            //   "ยินดีต้อนรับ! กรุณากรอกข้อมูลเพื่อลงทะเบียน",
+            //   "success"
+            // );
+            setTimeout(() => {
+              window.location.href = "register.html";
+            }, 1000);
+          }
+        } catch (err) {
+          //console.error("=== ERROR DETAILS ===");
+          //console.error("Error message:", err.message);
+          //console.error("Error stack:", err.stack);
+          //console.error("Full error object:", err);
+          showStatus("เกิดข้อผิดพลาด: " + err.message, "error");
+        } finally {
+          document.getElementById("loadingOverlay").classList.add("hidden");
+        }
+      }
+
+      function showStatus(message, type = "success") {
+        const statusEl = document.getElementById("status");
+        statusEl.innerHTML = `<div class="status-${type}">${message}</div>`;
+      }
+      // เรียก main() เมื่อโหลดเสร็จ
+      window.onload = main;
+    </script>
+  </body>
+</html>

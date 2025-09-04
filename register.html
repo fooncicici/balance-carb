@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://static.line-scdn.net/liff/edge/versions/2.26.1/sdk.js"></script>
+    <title>Balance Carb - ลงทะเบียน</title>
+    <link rel="stylesheet" href="/assets/style_register.css" />
+    <meta
+      name="description"
+      content="ลงทะเบียนใช้งาน Balance Carb เพื่อการจัดการคาร์โบไฮเดรตและสุขภาพที่ดี"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div class="logo">
+          <img
+            src="/assets/images/Balance Card.png"
+            alt="BC Logo"
+            style="width: 60px; height: auto"
+          />
+        </div>
+        <h1>Balance Carb</h1>
+        <p>นับคาร์บให้พอดี สุขภาพดีไม่มีเบาหวาน</p>
+      </div>
+
+      <!-- <div class="header">
+        <div class="logo">BC</div>
+        <h1>Balance Carb</h1>
+        <p>นับคาร์บให้พอดี สุขภาพดีไม่มีเบาหวาน</p>
+      </div> -->
+      <div class="content">
+        <div class="form-section">
+          <div class="progress-bar">
+            <div
+              class="progress-fill"
+              id="progressFill"
+              style="width: 33%"
+            ></div>
+          </div>
+
+          <div class="step-indicator">
+            <div class="step active" id="step1" aria-label="ขั้นตอนที่ 1">
+              1
+            </div>
+            <div class="step" id="step2" aria-label="ขั้นตอนที่ 2">2</div>
+            <div class="step" id="step3" aria-label="ขั้นตอนที่ 3">3</div>
+          </div>
+
+          <div class="alert alert-error" id="alertError" role="alert"></div>
+          <div class="alert alert-success" id="alertSuccess" role="alert"></div>
+
+          <form id="registrationForm" novalidate>
+            <div class="form-step active" id="formStep1">
+              <h2 style="margin-bottom: 20px; color: #333; font-size: 1.4em">
+                ข้อมูลส่วนตัว
+              </h2>
+
+              <div class="form-group">
+                <label for="cid"
+                  >เลขบัตรประชาชน <span class="required">*</span></label
+                >
+                <div class="input-group">
+                  <input
+                    type="text"
+                    id="cid"
+                    name="cid"
+                    maxlength="13"
+                    placeholder="999xxxxxxxxxx"
+                    required
+                    aria-describedby="cid-error"
+                  />
+                  <span class="input-icon" id="cid-icon"></span>
+                </div>
+                <div class="error-message" id="cid-error"></div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="firstName"
+                    >ชื่อ <span class="required">*</span></label
+                  >
+                  <input
+                    type="text"
+                    id="firstName"
+                    name="firstName"
+                    required
+                    aria-describedby="firstName-error"
+                  />
+                  <div class="error-message" id="firstName-error"></div>
+                </div>
+                <div class="form-group">
+                  <label for="lastName"
+                    >นามสกุล <span class="required">*</span></label
+                  >
+                  <input
+                    type="text"
+                    id="lastName"
+                    name="lastName"
+                    required
+                    aria-describedby="lastName-error"
+                  />
+                  <div class="error-message" id="lastName-error"></div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="age">อายุ <span class="required">*</span></label>
+                  <input
+                    type="number"
+                    id="age"
+                    name="age"
+                    min="10"
+                    max="100"
+                    required
+                    aria-describedby="age-error"
+                  />
+                  <div class="error-message" id="age-error"></div>
+                </div>
+                <div class="form-group">
+                  <label for="gender"
+                    >เพศ <span class="required">*</span></label
+                  >
+                  <select
+                    id="gender"
+                    name="gender"
+                    required
+                    aria-describedby="gender-error"
+                  >
+                    <option value="">เลือกเพศ</option>
+                    <option value="male">ชาย</option>
+                    <option value="female">หญิง</option>
+                    <option value="other">อื่นๆ</option>
+                  </select>
+                  <div class="error-message" id="gender-error"></div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="phone"
+                    >เบอร์โทรศัพท์ <span class="required">*</span></label
+                  >
+                  <div class="input-group">
+                    <input
+                      type="tel"
+                      id="phone"
+                      name="phone"
+                      placeholder="08xxxxxxxx"
+                      maxlength="10"
+                      required
+                      aria-describedby="phone-error"
+                    />
+                    <span class="input-icon" id="phone-icon"></span>
+                  </div>
+                  <div class="error-message" id="phone-error"></div>
+                </div>
+                <div class="form-group">
+                  <label for="email">อีเมล (ไม่บังคับ)</label>
+                  <div class="input-group">
+                    <input
+                      type="email"
+                      id="email"
+                      name="email"
+                      placeholder="example@email.com"
+                      aria-describedby="email-error"
+                    />
+                    <span class="input-icon" id="email-icon"></span>
+                  </div>
+                  <div class="error-message" id="email-error"></div>
+                </div>
+              </div>
+
+              <button type="button" class="btn" onclick="nextStep(2)">
+                ถัดไป
+              </button>
+            </div>
+
+            <div class="form-step" id="formStep2" style="display: none">
+              <h2 style="margin-bottom: 20px; color: #333; font-size: 1.4em">
+                ข้อมูลสุขภาพ
+              </h2>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="height"
+                    >ส่วนสูง (ซม.) <span class="required">*</span></label
+                  >
+                  <input
+                    type="number"
+                    id="height"
+                    name="height"
+                    min="120"
+                    max="220"
+                    required
+                    aria-describedby="height-error"
+                  />
+                  <div class="error-message" id="height-error"></div>
+                </div>
+                <div class="form-group">
+                  <label for="weight"
+                    >น้ำหนัก (กก.) <span class="required">*</span></label
+                  >
+                  <input
+                    type="number"
+                    id="weight"
+                    name="weight"
+                    min="30"
+                    max="200"
+                    step="0.1"
+                    required
+                    aria-describedby="weight-error"
+                  />
+                  <div class="error-message" id="weight-error"></div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div id="bmiResult">
+                  <strong>BMI ของคุณ: <span id="bmiValue"></span></strong>
+                  <div
+                    id="bmiCategory"
+                    style="margin-top: 5px; font-size: 14px"
+                  ></div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="activityLevel"
+                  >ระดับกิจกรรม <span class="required">*</span></label
+                >
+                <select
+                  id="activityLevel"
+                  name="activityLevel"
+                  required
+                  aria-describedby="activityLevel-error"
+                >
+                  <option value="">เลือกระดับกิจกรรม</option>
+                  <option value="sedentary">
+                    นั่งทำงาน ไม่ค่อยออกกำลังกาย
+                  </option>
+                  <!-- sedentary -->
+                  <option value="light">ออกกำลังกายเบาๆ 1-3 วัน/สัปดาห์</option>
+                  <!-- light -->
+                  <option value="moderate">
+                    ออกกำลังกายปานกลาง 3-5 วัน/สัปดาห์
+                  </option>
+                  <!-- moderate -->
+                  <option value="active">
+                    ออกกำลังกายหนัก 6-7 วัน/สัปดาห์
+                  </option>
+                  <!-- active -->
+                  <option value="very_active">
+                    ออกกำลังกายหนักมาก หรือมีงานใช้แรง
+                  </option>
+                  <!-- very_active -->
+                </select>
+                <div class="error-message" id="activityLevel-error"></div>
+              </div>
+
+              <div class="form-group">
+                <label>ประวัติโรค</label>
+                <div class="checkbox-group">
+                  <div class="checkbox-item">
+                    <input
+                      type="checkbox"
+                      id="diabetes"
+                      name="conditions"
+                      value="diabetes"
+                    />
+                    <label for="diabetes">เบาหวาน</label>
+                  </div>
+                  <div class="checkbox-item">
+                    <input
+                      type="checkbox"
+                      id="hypertension"
+                      name="conditions"
+                      value="hypertension"
+                    />
+                    <label for="hypertension">ความดันโลหิตสูง</label>
+                  </div>
+                  <div class="checkbox-item">
+                    <input
+                      type="checkbox"
+                      id="heart_disease"
+                      name="conditions"
+                      value="heart_disease"
+                    />
+                    <label for="heart_disease">โรคหัวใจ</label>
+                  </div>
+                  <div class="checkbox-item">
+                    <input
+                      type="checkbox"
+                      id="kidney_disease"
+                      name="conditions"
+                      value="kidney_disease"
+                    />
+                    <label for="kidney_disease">โรคไต</label>
+                  </div>
+                  <div class="checkbox-item">
+                    <input
+                      type="checkbox"
+                      id="none"
+                      name="conditions"
+                      value="none"
+                    />
+                    <label for="none">ไม่มีประวัติโรค</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="btn-group">
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  onclick="prevStep(1)"
+                >
+                  กลับ
+                </button>
+                <button type="button" class="btn" onclick="nextStep(3)">
+                  ถัดไป
+                </button>
+              </div>
+            </div>
+
+            <div class="form-step" id="formStep3" style="display: none">
+              <h2 style="margin-bottom: 20px; color: #333; font-size: 1.4em">
+                เป้าหมายและการติดต่อ
+              </h2>
+
+              <div class="form-group">
+                <label for="goal"
+                  >เป้าหมายหลัก <span class="required">*</span></label
+                >
+                <select
+                  id="goal"
+                  name="goal"
+                  required
+                  aria-describedby="goal-error"
+                >
+                  <option value="">เลือกเป้าหมาย</option>
+                  <option value="weight_loss">ลดน้ำหนัก</option>
+                  <option value="weight_gain">เพิ่มน้ำหนัก</option>
+                  <option value="maintain">รักษาน้ำหนัก</option>
+                  <option value="health">ดูแลสุขภาพโดยรวม</option>
+                  <option value="diabetes_control">ควบคุมเบาหวาน</option>
+                </select>
+                <div class="error-message" id="goal-error"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="lineId">LINE ID (สำหรับรับการติดตาม)</label>
+                <input
+                  type="text"
+                  id="lineId"
+                  name="lineId"
+                  placeholder="@your_line_id"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="emergencyContact">ผู้ติดต่อฉุกเฉิน</label>
+                <input
+                  type="text"
+                  id="emergencyContact"
+                  name="emergencyContact"
+                  placeholder="ชื่อ-เบอร์โทร"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="notes">หมายเหตุเพิ่มเติม</label>
+                <textarea
+                  id="notes"
+                  name="notes"
+                  rows="3"
+                  placeholder="ข้อมูลเพิ่มเติมที่ต้องการแจ้ง..."
+                ></textarea>
+              </div>
+
+              <div class="form-group">
+                <div class="checkbox-item">
+                  <input type="checkbox" id="consent" name="consent" required />
+                  <label for="consent"
+                    >ยินยอมให้เก็บข้อมูลเพื่อการให้บริการ
+                    <span class="required">*</span></label
+                  >
+                </div>
+                <div class="error-message" id="consent-error"></div>
+              </div>
+
+              <div class="btn-group">
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  onclick="prevStep(2)"
+                >
+                  กลับ
+                </button>
+                <button type="submit" class="btn" id="submitBtn">
+                  ลงทะเบียน
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let currentStep = 1;
+      const users = [];
+      let formData = {};
+
+      let userDataLine = null; // ประกาศตัวแปร userData ไว้ข้างนอก เพื่อให้ใช้ได้ทั้ง 2 ที่
+
+      //####################################### line #################################################
+
+      window.onload = function () {
+        const LIFF_ID = "2007125199-WVK9NZAk";
+
+        liff
+          .init({ liffId: LIFF_ID })
+          .then(() => {
+            // ✅ ยังไม่ login → เรียก login แล้ว "return" เพื่อหยุดโค้ด
+            if (!liff.isLoggedIn()) {
+              liff.login();
+              return;
+            }
+            // ✅ login แล้ว → เรียก getProfile()
+            return liff.getProfile();
+          })
+          .then((profile) => {
+            if (!profile) return;
+
+            // ✅ กัน null
+            userDataLine = {
+              userId: profile.userId,
+              displayName: profile.displayName,
+              language: profile.language,
+              pictureUrl: profile.pictureUrl,
+            };
+
+            // ✅ ส่งไปเช็คว่าลงทะเบียนแล้วหรือยัง
+            return fetch("/api/check_user.php", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ userId: userDataLine.userId }),
+            });
+          })
+          .then((res) => {
+            if (!res) return; // กรณีที่ไม่มี response
+            return res.json();
+          })
+          .then((response) => {
+            if (!response) return; // กรณีที่ไม่มี response
+
+            if (response.status === "exists") {
+              isAlreadyRegistered = true;
+
+              // ✅ เช็คว่า element มีอยู่จริงก่อน
+              const statusElement = document.getElementById("status");
+              if (statusElement) {
+                statusElement.textContent = "คุณเคยลงทะเบียนแล้ว";
+              }
+
+              // หรือ redirect ไปหน้าอื่น
+              window.location.href = "addcarb.html";
+            } else {
+              console.log("ยังไม่เคยลงทะเบียน");
+            }
+          })
+          .catch((err) => {
+            console.error("LIFF init หรือ getProfile ผิดพลาด:", err);
+
+            // ✅ เช็คว่า element มีอยู่จริงก่อน
+            const statusElement = document.getElementById("status");
+            if (statusElement) {
+              statusElement.textContent = "เกิดข้อผิดพลาด: " + err.message;
+            } else {
+              // ถ้าไม่มี element แสดง error ใน console หรือ alert
+              console.error(
+                "ไม่พบ element #status และเกิดข้อผิดพลาด:",
+                err.message
+              );
+              // หรือใช้ alert แทน
+              // alert("เกิดข้อผิดพลาด: " + err.message);
+            }
+          });
+      };
+      //####################################### line #################################################
+      // บันทึกข้อมูลชั่วคราว
+      function saveFormData() {
+        const form = document.getElementById("registrationForm");
+        const data = new FormData(form);
+        for (let [key, value] of data.entries()) {
+          formData[key] = value;
+        }
+      }
+
+      // กู้คืนข้อมูลชั่วคราว
+      function restoreFormData() {
+        for (let [key, value] of Object.entries(formData)) {
+          const element = document.getElementById(key);
+          if (element) {
+            if (element.type === "checkbox") {
+              element.checked = true;
+            } else {
+              element.value = value;
+            }
+          }
+        }
+      }
+
+      // ตรวจสอบเลขบัตรประชาชน
+      function validateCID(cid) {
+        if (!/^\d{13}$/.test(cid)) return false;
+
+        let sum = 0;
+        for (let i = 0; i < 12; i++) {
+          sum += parseInt(cid.charAt(i)) * (13 - i);
+        }
+
+        const remainder = sum % 11;
+        const checkDigit = (11 - remainder) % 11;
+
+        return checkDigit === parseInt(cid.charAt(12));
+      }
+
+      // ตรวจสอบเบอร์โทรศัพท์
+      function validatePhone(phone) {
+        return /^0[0-9]{9}$/.test(phone);
+      }
+
+      // ตรวจสอบอีเมล
+      function validateEmail(email) {
+        if (!email) return true; // ไม่บังคับ
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      }
+
+      // แสดงข้อผิดพลาด
+      function showError(fieldId, message) {
+        const field = document.getElementById(fieldId);
+        const errorDiv = document.getElementById(fieldId + "-error");
+        const icon = document.getElementById(fieldId + "-icon");
+
+        field.classList.add("input-error");
+        if (errorDiv) {
+          errorDiv.textContent = message;
+          errorDiv.style.display = "block";
+        }
+        if (icon) {
+          icon.innerHTML = "❌";
+          icon.className = "input-icon invalid-icon";
+        }
+      }
+
+      // ล้างข้อผิดพลาด
+      function clearError(fieldId) {
+        const field = document.getElementById(fieldId);
+        const errorDiv = document.getElementById(fieldId + "-error");
+        const icon = document.getElementById(fieldId + "-icon");
+
+        field.classList.remove("input-error");
+        if (errorDiv) {
+          errorDiv.style.display = "none";
+        }
+        if (icon) {
+          icon.innerHTML = "✅";
+          icon.className = "input-icon valid-icon";
+        }
+      }
+
+      // คำนวณ BMI
+      function calculateBMI() {
+        const height = parseFloat(document.getElementById("height").value);
+        const weight = parseFloat(document.getElementById("weight").value);
+
+        if (height && weight) {
+          const bmi = (weight / Math.pow(height / 100, 2)).toFixed(1);
+          const bmiResult = document.getElementById("bmiResult");
+          const bmiValue = document.getElementById("bmiValue");
+          const bmiCategory = document.getElementById("bmiCategory");
+
+          bmiValue.textContent = bmi;
+
+          let category = "";
+          let color = "";
+
+          if (bmi < 18.5) {
+            category = "น้ำหนักน้อย";
+            color = "#f39c12";
+          } else if (bmi < 25) {
+            category = "น้ำหนักปกติ";
+            color = "#27ae60";
+          } else if (bmi < 30) {
+            category = "น้ำหนักเกิน";
+            color = "#e67e22";
+          } else {
+            category = "อ้วน";
+            color = "#e74c3c";
+          }
+
+          bmiCategory.innerHTML = `<span style="color: ${color}">• ${category}</span>`;
+          bmiResult.style.display = "block";
+        }
+      }
+
+      // อัพเดทแถบความคืบหน้า
+      function updateProgress(step) {
+        const progress = (step / 3) * 100;
+        document.getElementById("progressFill").style.width = progress + "%";
+      }
+
+      // ตรวจสอบขั้นตอน
+      function validateStep(step) {
+        let isValid = true;
+        const currentStepElement = document.getElementById(`formStep${step}`);
+
+        if (step === 1) {
+          // ตรวจสอบเลขบัตรประชาชน
+          const cid = document.getElementById("cid").value;
+          if (!cid) {
+            showError("cid", "กรุณากรอกเลขบัตรประชาชน");
+            isValid = false;
+          } else if (!validateCID(cid)) {
+            showError("cid", "เลขบัตรประชาชนไม่ถูกต้อง");
+            isValid = false;
+          } else {
+            clearError("cid");
+          }
+
+          // ตรวจสอบชื่อ
+          const firstName = document.getElementById("firstName").value.trim();
+          if (!firstName) {
+            showError("firstName", "กรุณากรอกชื่อ");
+            isValid = false;
+          } else if (firstName.length < 2) {
+            showError("firstName", "ชื่อต้องมีอย่างน้อย 2 ตัวอักษร");
+            isValid = false;
+          } else {
+            clearError("firstName");
+          }
+
+          // ตรวจสอบนามสกุล
+          const lastName = document.getElementById("lastName").value.trim();
+          if (!lastName) {
+            showError("lastName", "กรุณากรอกนามสกุล");
+            isValid = false;
+          } else if (lastName.length < 2) {
+            showError("lastName", "นามสกุลต้องมีอย่างน้อย 2 ตัวอักษร");
+            isValid = false;
+          } else {
+            clearError("lastName");
+          }
+
+          // ตรวจสอบอายุ
+          const age = parseInt(document.getElementById("age").value);
+          if (!age) {
+            showError("age", "กรุณากรอกอายุ");
+            isValid = false;
+          } else if (age < 10 || age > 100) {
+            showError("age", "อายุต้องอยู่ระหว่าง 10-100 ปี");
+            isValid = false;
+          } else {
+            clearError("age");
+          }
+
+          // ตรวจสอบเพศ
+          const gender = document.getElementById("gender").value;
+          if (!gender) {
+            showError("gender", "กรุณาเลือกเพศ");
+            isValid = false;
+          } else {
+            clearError("gender");
+          }
+
+          // ตรวจสอบเบอร์โทร
+          const phone = document.getElementById("phone").value;
+          if (!phone) {
+            showError("phone", "กรุณากรอกเบอร์โทรศัพท์");
+            isValid = false;
+          } else if (!validatePhone(phone)) {
+            showError("phone", "รูปแบบเบอร์โทรไม่ถูกต้อง");
+            isValid = false;
+          } else {
+            clearError("phone");
+          }
+
+          // ตรวจสอบอีเมล (ไม่บังคับ)
+          const email = document.getElementById("email").value;
+          if (email && !validateEmail(email)) {
+            showError("email", "รูปแบบอีเมลไม่ถูกต้อง");
+            isValid = false;
+          } else {
+            clearError("email");
+          }
+        }
+
+        if (step === 2) {
+          // ตรวจสอบส่วนสูง
+          const height = parseFloat(document.getElementById("height").value);
+          if (!height) {
+            showError("height", "กรุณากรอกส่วนสูง");
+            isValid = false;
+          } else if (height < 120 || height > 220) {
+            showError("height", "ส่วนสูงต้องอยู่ระหว่าง 120-220 ซม.");
+            isValid = false;
+          } else {
+            clearError("height");
+          }
+
+          // ตรวจสอบน้ำหนัก
+          const weight = parseFloat(document.getElementById("weight").value);
+          if (!weight) {
+            showError("weight", "กรุณากรอกน้ำหนัก");
+            isValid = false;
+          } else if (weight < 30 || weight > 200) {
+            showError("weight", "น้ำหนักต้องอยู่ระหว่าง 30-200 กก.");
+            isValid = false;
+          } else {
+            clearError("weight");
+          }
+
+          // ตรวจสอบระดับกิจกรรม
+          const activityLevel = document.getElementById("activityLevel").value;
+          if (!activityLevel) {
+            showError("activityLevel", "กรุณาเลือกระดับกิจกรรม");
+            isValid = false;
+          } else {
+            clearError("activityLevel");
+          }
+        }
+
+        if (step === 3) {
+          // ตรวจสอบเป้าหมาย
+          const goal = document.getElementById("goal").value;
+          if (!goal) {
+            showError("goal", "กรุณาเลือกเป้าหมาย");
+            isValid = false;
+          } else {
+            clearError("goal");
+          }
+
+          // ตรวจสอบการยินยอม
+          const consent = document.getElementById("consent").checked;
+          if (!consent) {
+            showError("consent", "กรุณายินยอมการเก็บข้อมูล");
+            isValid = false;
+          } else {
+            clearError("consent");
+          }
+        }
+
+        return isValid;
+      }
+
+      // ไปขั้นตอนถัดไป
+      function nextStep(step) {
+        if (validateStep(currentStep)) {
+          saveFormData();
+
+          document.getElementById(`formStep${currentStep}`).style.display =
+            "none";
+          document
+            .getElementById(`step${currentStep}`)
+            .classList.remove("active");
+          document
+            .getElementById(`step${currentStep}`)
+            .classList.add("completed");
+          document.getElementById(`step${currentStep}`).innerHTML = "";
+
+          currentStep = step;
+          document.getElementById(`formStep${currentStep}`).style.display =
+            "block";
+          document.getElementById(`step${currentStep}`).classList.add("active");
+
+          updateProgress(currentStep);
+
+          // คำนวณ BMI เมื่อเข้าขั้นตอนที่ 2
+          if (currentStep === 2) {
+            setTimeout(calculateBMI, 100);
+          }
+        }
+      }
+
+      // กลับขั้นตอนก่อนหน้า
+      function prevStep(step) {
+        saveFormData();
+
+        document.getElementById(`formStep${currentStep}`).style.display =
+          "none";
+        document
+          .getElementById(`step${currentStep}`)
+          .classList.remove("active");
+
+        currentStep = step;
+        document.getElementById(`formStep${currentStep}`).style.display =
+          "block";
+        document.getElementById(`step${currentStep}`).classList.add("active");
+        document
+          .getElementById(`step${currentStep}`)
+          .classList.remove("completed");
+        document.getElementById(`step${currentStep}`).innerHTML = currentStep;
+
+        updateProgress(currentStep);
+      }
+
+      // แสดงการแจ้งเตือน
+      function showAlert(message, type = "error") {
+        const alertElement = document.getElementById(
+          `alert${type.charAt(0).toUpperCase() + type.slice(1)}`
+        );
+        alertElement.textContent = message;
+        alertElement.style.display = "block";
+
+        setTimeout(() => {
+          alertElement.style.display = "none";
+        }, 5000);
+      }
+
+      // จัดการ checkbox ประวัติโรค
+      document.addEventListener("DOMContentLoaded", function () {
+        const noneCheckbox = document.getElementById("none");
+        const otherCheckboxes = document.querySelectorAll(
+          'input[name="conditions"]:not(#none)'
+        );
+
+        noneCheckbox.addEventListener("change", function () {
+          if (this.checked) {
+            otherCheckboxes.forEach((cb) => (cb.checked = false));
+          }
+        });
+
+        otherCheckboxes.forEach((cb) => {
+          cb.addEventListener("change", function () {
+            if (this.checked) {
+              noneCheckbox.checked = false;
+            }
+          });
+        });
+
+        // เพิ่ม event listeners สำหรับการตรวจสอบแบบ real-time
+
+        document.getElementById("cid").addEventListener("input", function () {
+          let value = this.value.replace(/\D/g, "");
+          if (value.length > 13) value = value.slice(0, 13);
+          this.value = value;
+
+          if (value.length === 13) {
+            if (validateCID(value)) {
+              clearError("cid");
+            } else {
+              showError("cid", "เลขบัตรประชาชนไม่ถูกต้อง");
+            }
+          }
+        });
+
+        document.getElementById("phone").addEventListener("input", function () {
+          let value = this.value.replace(/\D/g, "");
+          if (value.length > 10) value = value.slice(0, 10);
+          this.value = value;
+
+          if (value.length === 10) {
+            if (validatePhone(value)) {
+              clearError("phone");
+            } else {
+              showError("phone", "รูปแบบเบอร์โทรไม่ถูกต้อง");
+            }
+          }
+        });
+
+        document.getElementById("email").addEventListener("blur", function () {
+          const email = this.value;
+          if (email) {
+            if (validateEmail(email)) {
+              clearError("email");
+            } else {
+              showError("email", "รูปแบบอีเมลไม่ถูกต้อง");
+            }
+          }
+        });
+
+        // คำนวณ BMI แบบ real-time
+        document
+          .getElementById("height")
+          .addEventListener("input", calculateBMI);
+        document
+          .getElementById("weight")
+          .addEventListener("input", calculateBMI);
+      });
+
+      // จัดการการส่งฟอร์ม
+      document
+        .getElementById("registrationForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          if (!validateStep(3)) return;
+
+          const submitBtn = document.getElementById("submitBtn");
+          submitBtn.disabled = true;
+          submitBtn.classList.add("btn-loading");
+
+          // จำลองการส่งข้อมูล
+          setTimeout(() => {
+            const formData = new FormData(this);
+            const userData = {};
+
+            // รวบรวมข้อมูลจากฟอร์ม
+            for (let [key, value] of formData.entries()) {
+              if (key === "conditions") {
+                if (!userData.conditions) userData.conditions = [];
+                userData.conditions.push(value);
+              } else {
+                userData[key] = value;
+              }
+            }
+
+            const age = parseInt(userData.age);
+            let activityMap = {
+              sedentary: 1.2,
+              light: 1.375,
+              moderate: 1.55,
+              active: 1.725,
+              very_active: 1.9,
+            };
+
+            // คำนวณ
+            const gender = userData.gender;
+            const heightCm = parseFloat(userData.height); // หน่วย: เซนติเมตร
+            const heightM = heightCm / 100; // หน่วย: เมตร สำหรับ BMI
+            const weight = parseFloat(userData.weight);
+
+            userData.bmi = Number((weight / (heightM * heightM)).toFixed(1));
+
+            const activityLevel = activityMap[userData.activityLevel];
+
+            let bmr;
+            if (gender === "male") {
+              bmr = 66 + 13.7 * weight + 5 * heightCm - 6.8 * age;
+            } else {
+              bmr = 665 + 9.6 * weight + 1.8 * heightCm - 4.7 * age;
+            }
+
+            const tdee = bmr * activityLevel;
+            const carbCalories = tdee * 0.4;
+            const carbGrams = carbCalories / 4;
+            const carbPerDay = carbGrams / 15;
+            // เพิ่มข้อมูลลงในอาร์เรย์
+            userData.id = Date.now();
+            userData.registrationDate = new Date().toLocaleString("th-TH");
+            users.push(userData);
+            userData.bmr = Number(bmr.toFixed(1));
+            userData.tdee = Number(tdee.toFixed(1));
+            userData.carbPerDay = Number(carbPerDay.toFixed(1));
+
+            // ตั้งค่าชื่อ key ให้ตรงกับฐานข้อมูล PHP
+            userData.date = new Date().toISOString().split("T")[0]; // yyyy-mm-dd
+            userData.target = userData.goal || ""; // แปลง goal เป็น target
+            userData.userLineId = userDataLine.userId;
+            // userData.userLineId = "usertestsys";
+
+            // เตรียมข้อมูลส่งไป Apps Script
+            const postData = new URLSearchParams();
+            for (let key in userData) {
+              postData.append(key, userData[key]);
+            }
+
+            fetch("/api/save.php", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(userData),
+            })
+              .then((res) => res.json())
+              .then((response) => {
+                if (response.status === "success") {
+                  // แสดงหน้าสำเร็จ
+                  document.querySelector(".form-section").innerHTML = `
+                      <div style="text-align: center; padding: 50px 20px;">
+                          <div style="font-size: 4em; margin-bottom: 20px;">🎉</div>
+                          <h2 style="color: #4caf50; margin-bottom: 20px;">ลงทะเบียนสำเร็จ!</h2>
+                          <p style="font-size: 1.1em; margin-bottom: 15px;">ขอบคุณ คุณ${
+                            userData.firstName
+                          } ${userData.lastName}</p>
+                          <p style="color: #666; margin-bottom: 30px;">เราจะติดต่อกลับภายใน 24 ชั่วโมง</p>
+
+                          <div style="background: #f8f9fa; padding: 20px; border-radius: 12px; margin-bottom: 30px; text-align: left;">
+                              <h4 style="color: #333; margin-bottom: 15px; text-align: center;">สรุปข้อมูลของคุณ</h4>
+                              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                  <p><strong>อายุ:</strong> ${
+                                    userData.age
+                                  } ปี</p>
+                                  <p><strong>เพศ:</strong> ${getGenderText(
+                                    userData.gender
+                                  )}</p>
+                                  <p><strong>BMI:</strong> ${
+                                    userData.bmi
+                                  } (${getBMICategory(userData.bmi)})</p>
+                                  <p><strong>BMR:</strong> ${
+                                    userData.bmr
+                                  } แคลอรี่/วัน</p>
+                                  <p><strong>TDEE:</strong> ${
+                                    userData.tdee
+                                  } แคลอรี่/วัน</p>
+                                  <p><strong>Carb ต่อวัน:</strong> ${
+                                    userData.carbPerDay
+                                  } ทัพพี</p>
+                                  <p><strong>เป้าหมาย:</strong> ${getGoalText(
+                                    userData.goal
+                                  )}</p>
+                                  <p><strong>เบอร์โทร:</strong> ${
+                                    userData.phone
+                                  }</p>
+                                  <p><strong>อีเมล:</strong> ${
+                                    userData.email || "ไม่ได้ระบุ"
+                                  }</p>
+                              </div>
+                          </div>
+
+                          <div style="background: #e3f2fd; padding: 20px; border-radius: 12px; margin-bottom: 30px;">
+                              <h4 style="color: #1976d2; margin-bottom: 15px;">ขั้นตอนต่อไป</h4>
+                              <ol style="text-align: left; color: #333;">
+                                  <li>รอการติดต่อจากทีมงานภายใน 24 ชั่วโมง</li>
+                                  <li>เริ่มบันทึกข้อมูลอาหารและการออกกำลังกาย</li>
+                                  <li>รับคำแนะนำส่วนบุคคลจากผู้เชี่ยวชาญ</li>
+                              </ol>
+                          </div>
+
+                          <button class="btn" onclick="window.location.href='addcarb.html'" style="width: auto; padding: 15px 30px;">
+                             สำเร็จ
+                          </button>
+                      </div>
+                  `;
+                } else {
+                  alert(
+                    "เกิดข้อผิดพลาด: " + (response.message || "ไม่ทราบสาเหตุ")
+                  );
+                }
+              })
+              .catch((err) => {
+                alert("เกิดข้อผิดพลาด: " + err.message);
+                console.error(err);
+              });
+
+            userDataLine.cid = userData.cid;
+            fetch("/api/save_user.php", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(userDataLine),
+            })
+              .then((res) => res.json())
+              .then((response) => {
+                if (response.status === "success") {
+                  document.getElementById("status").textContent =
+                    "บันทึกข้อมูล user สำเร็จ";
+                } else if (response.status === "duplicate") {
+                  document.getElementById("status").textContent =
+                    "คุณเคยลงทะเบียนแล้ว";
+                } else {
+                  document.getElementById("status").textContent =
+                    "เกิดข้อผิดพลาด: " + response.message;
+                }
+              })
+              .catch((err) => {
+                console.error("เกิดข้อผิดพลาดในการส่งข้อมูล:", err);
+                document.getElementById("status").textContent =
+                  "เกิดข้อผิดพลาด: " + err.message;
+              });
+          }, 2000); // จำลองเวลาในการส่งข้อมูล
+        });
+
+      function getGenderText(gender) {
+        const genders = {
+          male: "ชาย",
+          female: "หญิง",
+          other: "อื่นๆ",
+        };
+        return genders[gender] || gender;
+      }
+
+      function getBMICategory(bmi) {
+        const bmiValue = parseFloat(bmi);
+        if (bmiValue < 18.5) return "น้ำหนักน้อย";
+        if (bmiValue < 25) return "ปกติ";
+        if (bmiValue < 30) return "น้ำหนักเกิน";
+        return "อ้วน";
+      }
+
+      function getGoalText(goal) {
+        const goals = {
+          weight_loss: "ลดน้ำหนัก",
+          weight_gain: "เพิ่มน้ำหนัก",
+          maintain: "รักษาน้ำหนัก",
+          health: "ดูแลสุขภาพ",
+          diabetes_control: "ควบคุมเบาหวาน",
+        };
+        return goals[goal] || goal;
+      }
+
+      // กู้คืนข้อมูลเมื่อโหลดหน้า
+      window.addEventListener("load", function () {
+        restoreFormData();
+      });
+
+      // บันทึกข้อมูลเมื่อเปลี่ยนหน้า
+      window.addEventListener("beforeunload", function () {
+        saveFormData();
+      });
+    </script>
+  </body>
+</html>
